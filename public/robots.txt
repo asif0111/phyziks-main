@@ -2,10 +2,17 @@
 User-agent: *
 Allow: /
 Disallow: /search
+Disallow: /search-demo
 Disallow: /analytics
 Disallow: /create-post
 Disallow: /create-quiz
+Disallow: /create-iit-question
+Disallow: /edit-quiz
+Disallow: /edit-iit-question
 Disallow: /admin
+Disallow: /dashboard
+Disallow: /favorites
+Disallow: /demo/
 
 # Host
 Host: https://www.phyziks.space

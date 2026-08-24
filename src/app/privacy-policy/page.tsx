@@ -78,9 +78,22 @@ export default function PrivacyPolicyPage() {
             <div>
               <h2 className="text-2xl font-bold text-gray-900 mb-4">5. Google AdSense</h2>
               <p className="text-gray-700 leading-relaxed">
-                We use Google AdSense to display advertisements on our website. Google uses cookies to serve ads 
-                based on your prior visits to our website or other websites. You may opt out of personalized 
-                advertising by visiting Google's Ads Settings.
+                We use Google AdSense to display advertisements on our website. Google and other third-party vendors
+                may use cookies, web beacons, IP addresses, or similar identifiers to collect information and serve
+                ads based on your visits to this and other websites. You can manage personalized advertising in
+                Google's Ads Settings.
+              </p>
+              <p className="text-gray-700 leading-relaxed mt-3">
+                To understand how Google uses information from sites and apps that use its services, please read
+                {' '}
+                <a
+                  href="https://policies.google.com/technologies/partner-sites"
+                  className="text-blue-600 hover:underline"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  How Google uses data when you use our partners&apos; sites or apps
+                </a>.
               </p>
             </div>
 
