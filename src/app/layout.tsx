@@ -49,6 +49,7 @@ export default function RootLayout({
         <link rel="shortcut icon" href="/favicon.svg" />
         {/* Google tag (gtag.js) */}
         <script async src="https://www.googletagmanager.com/gtag/js?id=G-6PQXNGE661"></script>
+        
         <script
           dangerouslySetInnerHTML={{
             __html: `
