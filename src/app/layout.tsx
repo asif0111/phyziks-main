@@ -27,7 +27,7 @@ export const metadata: Metadata = {
     apple: '/favicon.svg',
   },
   openGraph: {
-    title: 'Phyziks.space - For Last Benchers, Future Topperss',
+    title: 'Phyziks.space - For Last Benchers, Future Toppers',
     description: 'Your complete educational resource platform',
     type: 'website',
   },

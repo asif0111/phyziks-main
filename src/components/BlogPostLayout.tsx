@@ -4,14 +4,7 @@ import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { ChevronRight, BookOpen, Tag, Hash, Lightbulb, FileText, Clock, TrendingUp, ChevronDown } from 'lucide-react';
 import '../styles/blog-post.css';
-
-interface TocItem {
-  id: string;
-  title: string;
-  level: number;
-  excerpt?: string;
-  children?: TocItem[];
-}
+import type { TOCItem } from '@/lib/toc-utils';
 
 interface RelatedItem {
   id: string;
@@ -33,6 +26,10 @@ interface BlogPostLayoutProps {
     category: string;
     subject?: string;
   };
+  /** Reading time pre-computed server-side — avoids "~0 min read" on first crawl */
+  readingTime?: number;
+  /** TOC items pre-computed server-side — avoids empty TOC on first paint */
+  initialTocItems?: TOCItem[];
   relatedPosts: RelatedItem[];
   relatedChapters: RelatedItem[];
   relatedTopics: RelatedItem[];
@@ -44,13 +41,16 @@ import { useTOC } from '@/hooks/useTOC'
 
 export default function BlogPostLayout({
   post,
+  readingTime: serverReadingTime,
+  initialTocItems,
   relatedPosts,
   relatedChapters,
   relatedTopics,
   relatedConcepts,
   children
 }: BlogPostLayoutProps) {
-  const tocItems = useTOC(post.content)
+  // Pass server-computed items so TOC is populated immediately
+  const tocItems = useTOC(post.content, initialTocItems)
   const [activeSection, setActiveSection] = useState<string>('');
   const [isTocCollapsed, setIsTocCollapsed] = useState(false);
   const [isMobileTocOpen, setIsMobileTocOpen] = useState(false);
@@ -130,7 +130,7 @@ export default function BlogPostLayout({
               <Clock className="w-4 h-4 text-blue-600" />
               Reading Progress
             </h3>
-            <ReadingProgress />
+            <ReadingProgress initialReadingTime={serverReadingTime} />
           </div>
         </div>
 
@@ -181,7 +181,7 @@ export default function BlogPostLayout({
                   <Clock className="w-5 h-5 text-blue-600" />
                   Reading Progress
                 </h3>
-                <ReadingProgress />
+                <ReadingProgress initialReadingTime={serverReadingTime} />
               </div>
 
               {/* Subject & Category Info */}
@@ -327,7 +327,7 @@ function TableOfContentsContent({
   expandedTopic, 
   setExpandedTopic 
 }: { 
-  tocItems: TocItem[], 
+  tocItems: TOCItem[], 
   activeSection: string,
   expandedTopic: string | null,
   setExpandedTopic: (id: string | null) => void
@@ -487,19 +487,13 @@ function StickyProgressBar() {
 }
 
 // Reading Progress Component with optimized performance
-function ReadingProgress() {
+function ReadingProgress({ initialReadingTime = 0 }: { initialReadingTime?: number }) {
   const [progress, setProgress] = useState(0);
-  const [readingTime, setReadingTime] = useState(0);
+  // Use the server-computed reading time immediately — no DOM query needed
+  const readingTime = initialReadingTime;
 
   useEffect(() => {
     let timeoutId: NodeJS.Timeout;
-    
-    const calculateReadingTime = () => {
-      const text = document.querySelector('main')?.textContent || '';
-      const wordsPerMinute = 200;
-      const words = text.trim().split(/\s+/).length;
-      setReadingTime(Math.ceil(words / wordsPerMinute));
-    };
 
     const updateProgress = () => {
       clearTimeout(timeoutId);
@@ -511,10 +505,9 @@ function ReadingProgress() {
       }, 100);
     };
 
-    calculateReadingTime();
     updateProgress();
     window.addEventListener('scroll', updateProgress, { passive: true });
-    
+
     return () => {
       window.removeEventListener('scroll', updateProgress);
       clearTimeout(timeoutId);

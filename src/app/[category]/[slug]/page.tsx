@@ -7,11 +7,13 @@ import { getPostBySlug, incrementPostViews, getPublicPosts } from '@/lib/data';
 import CommentSection from '@/components/CommentSection';
 import { formatDate, extractYouTubeId } from '@/lib/utils';
 import { getRelatedContent, addIdsToContent } from '@/lib/post-utils';
+import { generateTOCFromHTMLServer } from '@/lib/toc-utils';
 import { Calendar, Eye, Tag, FileDown, Video } from 'lucide-react';
-import MathRenderer from '@/components/MathRenderer';
+import ServerContentRenderer from '@/components/ServerContentRenderer';
 import PdfDownloadButton from '@/components/PdfDownloadButton';
 import PinButton from '@/components/PinButton';
 import BlogPostLayout from '@/components/BlogPostLayout';
+import { estimateReadingTime } from '@/lib/math-processor';
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
 
@@ -52,6 +54,8 @@ export default async function PostDetailPage({ params }: Props) {
 
   const youtubeId = post.youtubeUrl ? extractYouTubeId(post.youtubeUrl) : null;
   const contentWithIds = addIdsToContent(post.content);
+  const readingTime = estimateReadingTime(post.content);
+  const initialTocItems = generateTOCFromHTMLServer(contentWithIds);
 
   // Get all posts for related content
   const allPosts = await getPublicPosts();
@@ -72,6 +76,8 @@ export default async function PostDetailPage({ params }: Props) {
         category: post.category,
         subject: post.subject
       }}
+      readingTime={readingTime}
+      initialTocItems={initialTocItems}
       relatedPosts={relatedPosts.map(p => ({
         id: p.id,
         title: p.title,
@@ -206,8 +212,8 @@ export default async function PostDetailPage({ params }: Props) {
         )}
 
         {/* Content */}
-        <div className="bg-white/80 backdrop-blur-sm rounded-2xl shadow-lg border border-white/20 p-6 sm:p-8 mb-8 text-gray-900" data-math-rendered>
-          <MathRenderer content={contentWithIds} />
+        <div className="bg-white/80 backdrop-blur-sm rounded-2xl shadow-lg border border-white/20 p-6 sm:p-8 mb-8 text-gray-900">
+          <ServerContentRenderer content={contentWithIds} />
         </div>
 
         {/* AdSense Placeholder */}

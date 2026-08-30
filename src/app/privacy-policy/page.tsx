@@ -18,7 +18,7 @@ export default function PrivacyPolicyPage() {
             <h1 className="text-4xl font-bold">Privacy Policy</h1>
           </div>
           <p className="text-xl text-blue-100">
-            Last updated: {new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}
+            Last updated: January 2026
           </p>
         </div>
       </section>
@@ -78,7 +78,7 @@ export default function PrivacyPolicyPage() {
             <div>
               <h2 className="text-2xl font-bold text-gray-900 mb-4">5. Google AdSense</h2>
               <p className="text-gray-700 leading-relaxed">
-                We use Google AdSense to display advertisements on our website. Google and other third-party vendors
+                We may use Google AdSense and other advertising services on our website. Google and other third-party vendors
                 may use cookies, web beacons, IP addresses, or similar identifiers to collect information and serve
                 ads based on your visits to this and other websites. You can manage personalized advertising in
                 Google's Ads Settings.

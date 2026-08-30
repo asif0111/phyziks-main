@@ -91,7 +91,7 @@ export default function FavoritesGuide() {
           </div>
           <div>
             <h3 className="text-base sm:text-lg font-semibold text-gray-900">Quick Access to Favorites</h3>
-            <p className="text-xs sm:text-sm text-gray-600">Interactive demo showing how to save content</p>
+            <p className="text-xs sm:text-sm text-gray-600">Demonstrating how to save content</p>
           </div>
         </div>
       </div>
@@ -101,7 +101,7 @@ export default function FavoritesGuide() {
         <div className="bg-white rounded-lg p-4 sm:p-6 border border-pink-100">
           <div className="flex items-center gap-2 mb-3">
             <Play className="w-3 h-3 sm:w-4 sm:h-4 text-pink-600" />
-            <span className="text-xs sm:text-sm font-medium text-gray-700">Live Demo - Step {step + 1}</span>
+            <span className="text-xs sm:text-sm font-medium text-gray-700">Demonstrating - Step {step + 1}</span>
           </div>
           
           {/* Current Step Instruction */}
@@ -109,7 +109,7 @@ export default function FavoritesGuide() {
             {showInstruction ? (
               <p className="text-xs sm:text-sm font-medium text-blue-800 animate-fadeIn">{instructions[step]}</p>
             ) : (
-              <p className="text-xs sm:text-sm font-medium text-transparent">Placeholder text for consistent height</p>
+              <p className="text-xs sm:text-sm font-medium text-transparent">Showing consistent height</p>
             )}
           </div>
           
@@ -173,7 +173,7 @@ export default function FavoritesGuide() {
                   {step === 0 && (
                     <div className="absolute -left-16 sm:-left-20 top-2 flex items-center gap-2 animate-pulse">
                       <span className="text-xs bg-blue-600 text-white px-2 py-1 rounded whitespace-nowrap">
-                        Drag me!
+                        You can drag me
                       </span>
                       <div className="w-0 h-0 border-l-4 border-l-blue-600 border-t-2 border-t-transparent border-b-2 border-b-transparent"></div>
                     </div>

@@ -1,4 +1,4 @@
-// Utility function to generate TOC items from HTML content or headings
+// Utility function to generate TOC items from HTML content or DOM headings
 
 export interface TOCItem {
   id: string
@@ -8,19 +8,118 @@ export interface TOCItem {
   children?: TOCItem[]
 }
 
+// ---------------------------------------------------------------------------
+// Server-safe TOC generator — uses regex, no DOMParser / browser APIs.
+// Safe to call at SSR/SSG time (Node.js) and in server components.
+// ---------------------------------------------------------------------------
 export function generateTOCFromHTML(htmlContent: string): TOCItem[] {
-  if (typeof window === 'undefined') return []
-  
+  // If we're in the browser we can use the faster DOM path
+  if (typeof window !== 'undefined') {
+    return generateTOCFromHTMLBrowser(htmlContent)
+  }
+  return generateTOCFromHTMLServer(htmlContent)
+}
+
+/**
+ * Server-side (Node.js) TOC extraction via regex.
+ * Parses <h1…h6> tags, extracts their id attributes and text content,
+ * then builds the nested TOCItem tree.
+ */
+export function generateTOCFromHTMLServer(htmlContent: string): TOCItem[] {
+  interface RawHeading {
+    level: number
+    id: string
+    title: string
+    index: number   // position in source string, used for excerpt extraction
+  }
+
+  const headingRegex = /<h([1-6])([^>]*)>([\s\S]*?)<\/h[1-6]>/gi
+  const rawHeadings: RawHeading[] = []
+  let match: RegExpExecArray | null
+
+  while ((match = headingRegex.exec(htmlContent)) !== null) {
+    const level = parseInt(match[1], 10)
+    const attrs = match[2]
+    const inner = match[3]
+
+    // Strip nested tags to get plain text
+    const title = inner.replace(/<[^>]*>/g, '').trim()
+    if (!title) continue
+
+    // Extract id from attributes, or derive from title
+    const idMatch = attrs.match(/\bid="([^"]*)"/)
+    const id = idMatch ? idMatch[1] : slugifyTitle(title)
+
+    rawHeadings.push({ level, id, title, index: match.index })
+  }
+
+  // Build tree
+  const items: TOCItem[] = []
+  const stack: TOCItem[] = []
+
+  rawHeadings.forEach((h, i) => {
+    const excerpt = extractExcerptServer(htmlContent, h.index, rawHeadings[i + 1]?.index)
+
+    const item: TOCItem = { id: h.id, title: h.title, level: h.level, excerpt, children: [] }
+
+    while (stack.length > 0 && stack[stack.length - 1].level >= h.level) {
+      stack.pop()
+    }
+
+    if (stack.length === 0) {
+      items.push(item)
+    } else {
+      const parent = stack[stack.length - 1]
+      if (!parent.children) parent.children = []
+      parent.children.push(item)
+    }
+
+    stack.push(item)
+  })
+
+  return items
+}
+
+function extractExcerptServer(html: string, headingStart: number, nextHeadingStart?: number): string {
+  // Slice HTML between this heading's end tag and the next heading's start tag
+  const afterHeading = html.indexOf('>', headingStart)
+  if (afterHeading === -1) return ''
+  // Advance past the closing > of the opening tag, then find the closing </hN>
+  const closeTagStart = html.indexOf('</', afterHeading)
+  const closeTagEnd = html.indexOf('>', closeTagStart)
+  if (closeTagEnd === -1) return ''
+
+  const sectionStart = closeTagEnd + 1
+  const sectionEnd = nextHeadingStart ?? html.length
+  const section = html.slice(sectionStart, sectionEnd)
+
+  const text = section.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim()
+  const words = text.split(' ').filter(Boolean)
+  if (words.length === 0) return ''
+  return words.length > 25 ? words.slice(0, 25).join(' ') + '...' : words.join(' ')
+}
+
+function slugifyTitle(title: string): string {
+  return title
+    .toLowerCase()
+    .replace(/[^\w\s-]/g, '')
+    .replace(/\s+/g, '-')
+    .replace(/-+/g, '-')
+    .trim()
+}
+
+// ---------------------------------------------------------------------------
+// Browser path — uses DOMParser for accuracy (only runs client-side)
+// ---------------------------------------------------------------------------
+function generateTOCFromHTMLBrowser(htmlContent: string): TOCItem[] {
   const parser = new DOMParser()
   const doc = parser.parseFromString(htmlContent, 'text/html')
   const headings = doc.querySelectorAll('h1, h2, h3, h4, h5, h6')
-  
   return buildTOCTree(Array.from(headings), htmlContent)
 }
 
 export function generateTOCFromDOM(): TOCItem[] {
   if (typeof window === 'undefined') return []
-  
   const headings = document.querySelectorAll('h1, h2, h3, h4, h5, h6')
   return buildTOCTree(Array.from(headings), document.documentElement.outerHTML)
 }

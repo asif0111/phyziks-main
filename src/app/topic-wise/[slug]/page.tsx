@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import { getPostBySlug, incrementPostViews } from '@/lib/data';
 import CommentSection from '@/components/CommentSection';
-import MDXContent from '@/components/MDXContent';
+import ServerContentRenderer from '@/components/ServerContentRenderer';
 import { formatDate, extractYouTubeId } from '@/lib/utils';
 import { Calendar, Eye, Tag, FileDown, Video, Layers, ChevronRight } from 'lucide-react';
 
@@ -150,10 +150,7 @@ export default async function TopicDetailPage({ params }: Props) {
 
         {/* Content */}
         <div className="bg-white rounded-lg shadow-md p-8 mb-8">
-          <div 
-            className="prose prose-lg max-w-none"
-            dangerouslySetInnerHTML={{ __html: post.content }}
-          />
+          <ServerContentRenderer content={post.content} />
         </div>
 
         {/* Related Topics */}

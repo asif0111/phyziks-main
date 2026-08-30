@@ -47,7 +47,10 @@ export const metadata: Metadata = {
 
 export default async function HomePage() {
   const posts = await getPublicPosts();
-  const recentPosts = posts.slice(0, 6);
+  // Exclude blog-category posts and any explicitly hidden posts from the homepage feed
+  const recentPosts = posts
+    .filter((p) => p.category !== 'blog' && !p.isHidden)
+    .slice(0, 6);
 
   const features = [
     {
@@ -63,13 +66,6 @@ export default async function HomePage() {
       description: 'Organized study materials by chapters',
       href: '/chapter-wise',
       color: 'bg-green-100 text-green-600'
-    },
-    {
-      icon: Trophy,
-      title: 'Quiz Competition',
-      description: 'Test your knowledge and win amazing prizes!',
-      href: '/quiz',
-      color: 'bg-yellow-100 text-yellow-600'
     },
     {
       icon: Layers,
@@ -92,13 +88,6 @@ export default async function HomePage() {
       href: '/syllabus',
       color: 'bg-pink-100 text-pink-600'
     },
-    {
-      icon: TrendingUp,
-      title: 'Analytics',
-      description: 'Track your learning progress',
-      href: '/analytics',
-      color: 'bg-indigo-100 text-indigo-600'
-    }
   ];
 
   const structuredData = {
@@ -167,25 +156,25 @@ export default async function HomePage() {
       <EnhancedHero />
 
       {/* Favorites Guide */}
-      <section className="py-6 sm:py-8">
+      {/* <section className="py-6 sm:py-8">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <FavoritesGuide />
         </div>
-      </section>
+      </section> */}
 
-      {/* animations */}
-      <section className="py-6 sm:py-8">
+      {/* animations — commented out for cleaner presentation */}
+      {/* <section className="py-6 sm:py-8">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <Animations />
         </div>
-      </section>
+      </section> */}
 
       {/* Mind Map Demo */}
-      <section className="py-12 sm:py-16">
+      {/* <section className="py-12 sm:py-16">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <MindMapDemo />
         </div>
-      </section>
+      </section> */}
 
       {/* Features Grid */}
       <section className="py-12 sm:py-16">
@@ -222,7 +211,7 @@ export default async function HomePage() {
 
 
       {/* Advertisement - Top */}
-      <section className="py-6 sm:py-8">
+      {/* <section className="py-6 sm:py-8">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <div className="bg-gray-50 rounded-lg p-4 sm:p-8 text-center border-2 border-dashed border-gray-300 min-h-[100px] sm:min-h-[120px] flex items-center justify-center">
             <div className="text-gray-400">
@@ -231,7 +220,7 @@ export default async function HomePage() {
             </div>
           </div>
         </div>
-      </section>
+      </section> */}
 
       {/* Recent Posts */}
       <section className="py-12 sm:py-16 bg-gradient-to-b from-blue-900 to-blue-950">
@@ -249,22 +238,12 @@ export default async function HomePage() {
             ))}
           </div>
 
-          <div className="text-center mt-8 sm:mt-12">
-            <Link
-              href="/blog"
-              className="inline-flex items-center px-4 sm:px-6 py-2 sm:py-3 bg-white text-blue-900 font-semibold rounded-lg hover:bg-blue-50 transition-colors text-sm sm:text-base touch-manipulation"
-            >
-              View All Articles
-              <svg className="ml-2 w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-              </svg>
-            </Link>
-          </div>
+
         </div>
       </section>
 
       {/* Advertisement - Bottom */}
-      <section className="py-6 sm:py-8">
+      {/* <section className="py-6 sm:py-8">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <div className="bg-white rounded-lg p-4 sm:p-8 text-center border-2 border-dashed border-gray-300 min-h-[100px] sm:min-h-[120px] flex items-center justify-center">
             <div className="text-gray-400">
@@ -273,10 +252,11 @@ export default async function HomePage() {
             </div>
           </div>
         </div>
-      </section>
+      </section> */}
 
 
-      <section className="py-8 sm:py-12">
+      {/* Interactive Study Tools — commented out pending AdSense approval */}
+      {/* <section className="py-8 sm:py-12">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <h2 className="text-xl sm:text-2xl font-bold text-center mb-6 sm:mb-8 text-gray-900">
             Interactive Study Tools
@@ -288,65 +268,56 @@ export default async function HomePage() {
             <StudyGroupCard />
           </div>
         </div>
-      </section>
+      </section> */}
 
-      {/* Quick Access Features */}
-      <section className="py-8 sm:py-12">
-        <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-          <h2 className="text-xl sm:text-2xl font-bold text-center mb-6 sm:mb-8 text-gray-900">
-            Quick Study Tools
-          </h2>
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 lg:gap-6">
-            <Link href="/last-year-papers" className="bg-gradient-to-br from-purple-500 to-purple-600 text-white p-4 sm:p-6 rounded-xl text-center hover:shadow-lg transition-shadow group touch-manipulation">
-              <div className="text-2xl sm:text-3xl mb-2 sm:mb-3 group-hover:scale-110 transition-transform">📚</div>
-              <h3 className="font-bold text-sm sm:text-lg mb-1 sm:mb-2">Previous Papers</h3>
-              <p className="text-xs sm:text-sm text-purple-100 leading-tight">Solved question papers from past years</p>
-            </Link>
+      {/* Motivational Quote Strip */}
+      <section className="py-12 sm:py-16">
+        <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-4xl text-center">
+          <div className="text-4xl mb-6 select-none" aria-hidden="true">💡</div>
+          <blockquote className="text-2xl sm:text-3xl lg:text-4xl font-bold text-gray-900 leading-snug mb-4">
+            "Physics is not a religion. If it were, we'd have a much easier time raising money."
+          </blockquote>
+          <cite className="text-blue-600 text-base sm:text-lg not-italic block mb-10">
+            — Leon Lederman, Nobel Prize in Physics
+          </cite>
 
-            <Link href="/chapter-wise" className="bg-gradient-to-br from-green-500 to-green-600 text-white p-4 sm:p-6 rounded-xl text-center hover:shadow-lg transition-shadow group touch-manipulation">
-              <div className="text-2xl sm:text-3xl mb-2 sm:mb-3 group-hover:scale-110 transition-transform">📖</div>
-              <h3 className="font-bold text-sm sm:text-lg mb-1 sm:mb-2">Chapter Notes</h3>
-              <p className="text-xs sm:text-sm text-green-100 leading-tight">Organized study materials by chapters</p>
-            </Link>
-
-            <Link href="/topic-wise" className="bg-gradient-to-br from-blue-500 to-blue-600 text-white p-4 sm:p-6 rounded-xl text-center hover:shadow-lg transition-shadow group touch-manipulation">
-              <div className="text-2xl sm:text-3xl mb-2 sm:mb-3 group-hover:scale-110 transition-transform">📝</div>
-              <h3 className="font-bold text-sm sm:text-lg mb-1 sm:mb-2">Topic Guides</h3>
-              <p className="text-xs sm:text-sm text-blue-100 leading-tight">In-depth topic explanations</p>
-            </Link>
-
-            <Link href="/concept-wise" className="bg-gradient-to-br from-orange-500 to-orange-600 text-white p-4 sm:p-6 rounded-xl text-center hover:shadow-lg transition-shadow group touch-manipulation">
-              <div className="text-2xl sm:text-3xl mb-2 sm:mb-3 group-hover:scale-110 transition-transform">💡</div>
-              <h3 className="font-bold text-sm sm:text-lg mb-1 sm:mb-2">Concepts</h3>
-              <p className="text-xs sm:text-sm text-orange-100 leading-tight">Master fundamental concepts</p>
-            </Link>
-          </div>
-
-          <div className="mt-8 sm:mt-12 text-center">
-            <h3 className="text-base sm:text-lg font-semibold text-gray-900 mb-3 sm:mb-4">More Resources</h3>
-            <div className="flex flex-wrap justify-center gap-2 sm:gap-4">
-              <Link href="/syllabus" className="px-3 sm:px-4 py-2 bg-pink-100 text-pink-700 rounded-full hover:bg-pink-200 transition-colors text-sm touch-manipulation">
-                Complete Syllabus
-              </Link>
-              <Link href="/blog" className="px-3 sm:px-4 py-2 bg-blue-100 text-blue-700 rounded-full hover:bg-blue-200 transition-colors text-sm touch-manipulation">
-                Study Tips Blog
-              </Link>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 mt-4">
+            <div className="bg-white rounded-xl p-6 shadow-md border border-gray-100">
+              <div className="text-3xl mb-3" aria-hidden="true">📐</div>
+              <p className="text-gray-900 font-semibold mb-2">Derive. Don't memorise.</p>
+              <p className="text-gray-600 text-sm leading-relaxed">
+                Every formula in Physics can be derived from first principles. Understanding the derivation means you can never truly forget it.
+              </p>
+            </div>
+            <div className="bg-white rounded-xl p-6 shadow-md border border-gray-100">
+              <div className="text-3xl mb-3" aria-hidden="true">🔁</div>
+              <p className="text-gray-900 font-semibold mb-2">Revise once. Retain forever.</p>
+              <p className="text-gray-600 text-sm leading-relaxed">
+                Spaced repetition beats cramming. Reviewing a topic three times over a week beats studying it for three hours in a single night.
+              </p>
+            </div>
+            <div className="bg-white rounded-xl p-6 shadow-md border border-gray-100">
+              <div className="text-3xl mb-3" aria-hidden="true">✏️</div>
+              <p className="text-gray-900 font-semibold mb-2">Solve. Don't just read.</p>
+              <p className="text-gray-600 text-sm leading-relaxed">
+                Reading a solved example feels like understanding. Actually solving it yourself is understanding. Pick up the pen.
+              </p>
             </div>
           </div>
         </div>
       </section>
-
-      {/* Comments Section */}
-      <section className="py-8 sm:py-12">
+     
+      {/* GitHub Comments — commented out pending AdSense approval */}
+      {/* <section className="py-8 sm:py-12">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <GitHubComments
             postId="homepage"
             postTitle="Phyziks.space - Educational Platform Discussion"
           />
         </div>
-      </section>
-      {/* Study Group Section */}
-      <div id="study-group" className="mt-24">
+      </section> */}
+      {/* Virtual Study Group — commented out pending AdSense approval */}
+      {/* <div id="study-group" className="mt-24">
         <div className="text-center mb-12">
           <h2 className="text-3xl font-bold mb-4">Virtual Study Group</h2>
           <p className="text-gray-600 max-w-2xl mx-auto">
@@ -355,7 +326,8 @@ export default async function HomePage() {
           </p>
         </div>
         <StudyGroup />
-      </div>
+      </div> */}
     </div>
+  
   );
 }

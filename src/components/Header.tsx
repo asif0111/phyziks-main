@@ -33,15 +33,11 @@ export default function Header() {
   const menuItems = [
     { label: 'Home', href: '/' },
     { label: 'Last Year Papers', href: '/last-year-papers' },
-    { label: 'Blog', href: '/blog' },
     { label: 'Syllabus', href: '/syllabus' },
-    { label: 'IITian Mentor', href: '/iitian-mentor' },
   ];
 
   const toolsItems = [
-    { label: 'Study Groups', href: '/study-groups' },
-    { label: 'Mind Maps', href: '/mind-maps' },
-    { label: 'Analytics', href: '/analytics' },
+    { label: 'Quiz', href: '/quiz' },
   ];
 
   const studyItems = [

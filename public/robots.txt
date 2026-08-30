@@ -13,6 +13,8 @@ Disallow: /admin
 Disallow: /dashboard
 Disallow: /favorites
 Disallow: /demo/
+Disallow: /blog
+Disallow: /blog/
 
 # Host
 Host: https://www.phyziks.space

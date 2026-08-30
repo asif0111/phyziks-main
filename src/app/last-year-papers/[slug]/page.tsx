@@ -7,7 +7,7 @@ import { getPostBySlug, incrementPostViews } from '@/lib/data';
 import CommentSection from '@/components/CommentSection';
 import { formatDate, extractYouTubeId } from '@/lib/utils';
 import { Calendar, Eye, Tag, FileDown, Video } from 'lucide-react';
-import MathRenderer from '@/components/MathRenderer';
+import ServerContentRenderer from '@/components/ServerContentRenderer';
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -147,7 +147,7 @@ export default async function PostDetailPage({ params }: Props) {
 
         {/* Content */}
         <div className="bg-white rounded-lg shadow-md p-8 mb-8">
-          <MathRenderer content={post.content} />
+          <ServerContentRenderer content={post.content} />
         </div>
 
         {/* AdSense Placeholder */}

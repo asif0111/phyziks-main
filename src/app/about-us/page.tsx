@@ -160,7 +160,7 @@ export default function AboutUsPage() {
               </div>
               <h3 className="text-xl font-semibold text-gray-900 mb-2">Our Community</h3>
               <p className="text-gray-600">
-                Join thousands of students who trust Phyziks.space for their exam preparation and academic success.
+                Phyziks.space is an independent educational platform created to provide students with structured Physics study materials, solved papers and concept explanations.
               </p>
             </div>
           </div>
