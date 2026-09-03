@@ -22,7 +22,7 @@
     "images": [],
     "views": 852,
     "isSyllabus": false,
-    "isHidden": true,
+    "isHidden": false,
     "syllabusPath": "Last Year Paper > Physics 2025 Solutions",
     "autoCategorize": {
       "isLastYearPaper": true,
@@ -31,7 +31,7 @@
       "isConcept": false
     },
     "createdAt": "2025-12-26T04:01:20.251Z",
-    "updatedAt": "2026-09-03T10:27:19.080Z"
+    "updatedAt": "2026-09-03T10:27:23.220Z"
   },
   {
     "id": "mjn3v6kxkmj1x05h0zs",
