@@ -43,10 +43,11 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
-    const newPost = await createPost(body);
-    return NextResponse.json({ message: 'Post created successfully', post: newPost }, { status: 201 });
+    const result = await createPost(body);
+    return NextResponse.json({ message: 'Post created successfully', ...result }, { status: 201 });
   } catch (error) {
     console.error('Error creating post:', error);
-    return NextResponse.json({ error: 'Failed to create post' }, { status: 500 });
+    const message = error instanceof Error ? error.message : 'Failed to create post';
+    return NextResponse.json({ error: message }, { status: 500 });
   }
 }

@@ -11,6 +11,11 @@ const DATA_DIR = path.join(process.cwd(), 'data');
 const POSTS_FILE = path.join(DATA_DIR, 'posts.json');
 const COMMENTS_FILE = path.join(DATA_DIR, 'comments.json');
 
+export interface PostWriteStatus {
+  savedLocally: boolean;
+  syncedToGitHub: boolean;
+}
+
 // Ensure data directory exists
 function ensureDataDir() {
   if (!fs.existsSync(DATA_DIR)) {
@@ -18,9 +23,9 @@ function ensureDataDir() {
   }
 }
 
-// Read posts: always prefer GitHub when credentials are available
+// Development reads local data; deployed environments use GitHub when configured.
 export async function readPosts(): Promise<Post[]> {
-  if (process.env.GITHUB_TOKEN) {
+  if (process.env.NODE_ENV !== 'development' && process.env.GITHUB_TOKEN) {
     const githubPosts = await readPostsFromGitHub();
     if (githubPosts !== null) return githubPosts;
   }
@@ -31,22 +36,48 @@ export async function readPosts(): Promise<Post[]> {
   return JSON.parse(fs.readFileSync(POSTS_FILE, 'utf-8'));
 }
 
-// Write posts: GitHub is source of truth, local file is fallback
-export async function writePosts(posts: Post[]): Promise<void> {
+// Development uses the local file first, then syncs the same dataset to GitHub.
+export async function writePosts(posts: Post[]): Promise<PostWriteStatus> {
+  if (process.env.NODE_ENV === 'development') {
+    ensureDataDir();
+    fs.writeFileSync(POSTS_FILE, JSON.stringify(posts, null, 2));
+    revalidateTag(POSTS_CACHE_TAG);
+
+    if (!process.env.GITHUB_TOKEN) {
+      console.log('Saved posts locally; GitHub sync is not configured');
+      return { savedLocally: true, syncedToGitHub: false };
+    }
+
+    const success = await writePostsToGitHub(posts);
+    if (!success) {
+      console.warn('Posts saved locally, but GitHub sync failed');
+      return { savedLocally: true, syncedToGitHub: false };
+    }
+
+    console.log('Successfully synced posts to GitHub');
+    revalidateTag(POSTS_CACHE_TAG);
+    return { savedLocally: true, syncedToGitHub: true };
+  }
+
   if (process.env.GITHUB_TOKEN) {
     const success = await writePostsToGitHub(posts);
-    if (success) {
-      console.log('Successfully synced posts to GitHub');
-      revalidateTag(POSTS_CACHE_TAG);
-      return;
+    if (!success) {
+      throw new Error('Could not save posts to GitHub. Check the server logs and token permissions.');
     }
-    console.warn('GitHub write failed - falling back to local file');
+
+    revalidateTag(POSTS_CACHE_TAG);
+    return { savedLocally: false, syncedToGitHub: true };
+  }
+
+  if (process.env.NODE_ENV === 'production') {
+    throw new Error('Post storage is not configured for production. Configure GitHub credentials.');
   }
 
   ensureDataDir();
   fs.writeFileSync(POSTS_FILE, JSON.stringify(posts, null, 2));
   console.log('Saved posts to local file');
   revalidateTag(POSTS_CACHE_TAG);
+  return { savedLocally: true, syncedToGitHub: false };
 }
 
 // Read comments from file

@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { Plus, Edit, Trash2, Eye, EyeOff, Search, Filter, Save, X, FileText, LogOut } from 'lucide-react';
 import { Post } from '@/types';
 import AdminLogin from '@/components/AdminLogin';
+import { getPostUrl } from '@/lib/utils';
 
 export default function AdminDashboard() {
   const [posts, setPosts] = useState<Post[]>([]);
@@ -25,7 +26,7 @@ export default function AdminDashboard() {
 
   const fetchPosts = async () => {
     try {
-      const response = await fetch('/api/posts?includeHidden=true');
+      const response = await fetch('/api/posts?includeHidden=true', { cache: 'no-store' });
       if (!response.ok) {
         throw new Error('Failed to fetch posts');
       }
@@ -72,12 +73,15 @@ export default function AdminDashboard() {
       const response = await fetch(`/api/posts/${id}`, {
         method: 'DELETE',
       });
+      const data = await response.json();
 
       if (response.ok) {
-        alert('✅ Post deleted successfully!');
+        alert(data.persistence?.syncedToGitHub
+          ? '✅ Post deleted and synced to GitHub!'
+          : '⚠️ Post deleted locally, but not synced to GitHub.');
         fetchPosts();
       } else {
-        alert('❌ Failed to delete post');
+        alert(`❌ ${data.error || 'Failed to delete post'}`);
       }
     } catch (error) {
       console.error('Error deleting post:', error);
@@ -97,7 +101,11 @@ export default function AdminDashboard() {
       });
 
       if (response.ok) {
-        fetchPosts();
+        const data = await response.json();
+        if (!data.persistence?.syncedToGitHub) {
+          alert('⚠️ Visibility updated locally, but not synced to GitHub.');
+        }
+        await fetchPosts();
       } else {
         alert('❌ Failed to update post visibility');
       }
@@ -111,7 +119,7 @@ export default function AdminDashboard() {
     if (selectedPosts.length === 0) return;
     
     try {
-      await Promise.all(selectedPosts.map(id => 
+      const responses = await Promise.all(selectedPosts.map(id =>
         fetch(`/api/posts/${id}`, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
@@ -121,9 +129,19 @@ export default function AdminDashboard() {
           }),
         })
       ));
+
+      const results = await Promise.all(responses.map(async (response) => ({
+        ok: response.ok,
+        data: await response.json(),
+      })));
+      if (results.some(result => !result.ok)) {
+        alert('❌ Some posts could not be updated.');
+      } else if (results.some(result => !result.data.persistence?.syncedToGitHub)) {
+        alert('⚠️ Posts updated locally, but not synced to GitHub.');
+      }
       
       setSelectedPosts([]);
-      fetchPosts();
+      await fetchPosts();
     } catch (error) {
       console.error('Error bulk updating visibility:', error);
       alert('❌ Error updating posts visibility');
@@ -152,14 +170,16 @@ export default function AdminDashboard() {
           updatedAt: new Date().toISOString()
         }),
       });
+      const data = await response.json();
 
       if (response.ok) {
-        alert('✅ Post updated successfully!');
+        alert(data.persistence?.syncedToGitHub
+          ? '✅ Post updated and synced to GitHub!'
+          : '⚠️ Post updated locally, but not synced to GitHub.');
         setIsModalOpen(false);
         setEditingPost(null);
-        fetchPosts();
+        await fetchPosts();
       } else {
-        const data = await response.json();
         alert('❌ Failed to update post: ' + (data.error || 'Unknown error'));
       }
     } catch (error) {
@@ -710,7 +730,7 @@ export default function AdminDashboard() {
                       <td className="px-6 py-4 whitespace-nowrap">
                         <div className="flex items-center justify-center gap-2">
                           <Link
-                            href={`/${post.category}/${post.slug}`}
+                            href={getPostUrl(post)}
                             className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
                             title="View Post"
                           >

@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { Post } from '@/types';
 import { Calendar, Eye, Tag, Clock, BookOpen, Star, Bookmark, TrendingUp } from 'lucide-react';
-import { formatDate } from '@/lib/utils';
+import { formatDate, getPostUrl } from '@/lib/utils';
 import { useState, useEffect } from 'react';
 
 interface PostCardProps {
@@ -28,6 +28,7 @@ function getReadingTime(content: string): number {
 export default function PostCard({ post }: PostCardProps) {
   const [isBookmarked, setIsBookmarked] = useState(false);
   const readingTime = getReadingTime(post.content || '');
+  const postUrl = getPostUrl(post);
   const isPopular = post.views > 100;
   const isRecent = new Date(post.createdAt) > new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
 
@@ -48,7 +49,7 @@ export default function PostCard({ post }: PostCardProps) {
         id: post.id,
         title: post.title,
         content: post.description || post.content?.substring(0, 200) + '...',
-        url: `/${post.category}/${post.slug}`,
+        url: postUrl,
         category: post.category,
         subject: post.subject,
         timestamp: new Date().toISOString()
@@ -110,7 +111,7 @@ export default function PostCard({ post }: PostCardProps) {
 
         <h3 className="text-xl font-semibold mb-3 text-gray-900">
           <Link 
-            href={`/${post.category}/${post.slug}`} 
+            href={postUrl}
             className="hover:text-blue-600 transition-colors"
           >
             {post.title && post.title.length > 200 
@@ -169,7 +170,7 @@ export default function PostCard({ post }: PostCardProps) {
             </span>
           </div>
           <Link
-            href={`/${post.category}/${post.slug}`}
+            href={postUrl}
             className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors font-medium group-hover:bg-blue-700"
           >
             Start Learning

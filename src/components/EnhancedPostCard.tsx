@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { getPostUrl } from "@/lib/utils";
 
 interface EnhancedPostCardProps {
   post: {
@@ -15,6 +16,8 @@ interface EnhancedPostCardProps {
 }
 
 export function EnhancedPostCard({ post, priority = false }: EnhancedPostCardProps) {
+  const postUrl = getPostUrl(post);
+
   return (
     <article className="group cursor-pointer bg-white rounded-lg shadow-md overflow-hidden hover:shadow-xl transition-all duration-300 hover:scale-105">
       <div className="p-6">
@@ -36,7 +39,7 @@ export function EnhancedPostCard({ post, priority = false }: EnhancedPostCardPro
         </div>
 
         {/* Title */}
-        <Link href={`/${post.category}/${post.slug}`}>
+        <Link href={postUrl}>
           <h3 className="text-xl font-bold tracking-tight mb-3 leading-tight group-hover:text-blue-600 transition-colors text-balance">
             {post.title && post.title.length > 200 
               ? post.title.substring(0, 200) + '...' 
@@ -45,7 +48,7 @@ export function EnhancedPostCard({ post, priority = false }: EnhancedPostCardPro
         </Link>
 
         {/* Description */}
-        <Link href={`/${post.category}/${post.slug}`}>
+        <Link href={postUrl}>
           <p className="text-base text-gray-600 leading-relaxed text-pretty line-clamp-2 mb-4">
             {post.description && post.description.length > 30 
               ? post.description.substring(0, 30) + '...' 
@@ -55,7 +58,7 @@ export function EnhancedPostCard({ post, priority = false }: EnhancedPostCardPro
 
         {/* Read more */}
         <Link 
-          href={`/${post.category}/${post.slug}`} 
+          href={postUrl}
           className="flex items-center gap-2 text-sm font-medium text-blue-600 hover:text-blue-800 group-hover:gap-3 transition-all"
         >
           <span>Read more</span>

@@ -27,13 +27,13 @@ export async function DELETE(
 ) {
   try {
     const { id } = await params;
-    const success = await deletePost(id);
+    const persistence = await deletePost(id);
     
-    if (!success) {
+    if (!persistence) {
       return NextResponse.json({ error: 'Post not found' }, { status: 404 });
     }
     
-    return NextResponse.json({ message: 'Post deleted successfully' });
+    return NextResponse.json({ message: 'Post deleted successfully', persistence });
   } catch (error) {
     return NextResponse.json({ error: 'Failed to delete post' }, { status: 500 });
   }
@@ -46,13 +46,13 @@ export async function PUT(
   try {
     const { id } = await params;
     const body = await request.json();
-    const updatedPost = await updatePost(id, body);
+    const result = await updatePost(id, body);
     
-    if (!updatedPost) {
+    if (!result) {
       return NextResponse.json({ error: 'Post not found' }, { status: 404 });
     }
     
-    return NextResponse.json({ message: 'Post updated successfully', post: updatedPost });
+    return NextResponse.json({ message: 'Post updated successfully', ...result });
   } catch (error) {
     return NextResponse.json({ error: 'Failed to update post' }, { status: 500 });
   }

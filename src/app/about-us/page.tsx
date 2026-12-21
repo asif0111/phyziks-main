@@ -1,5 +1,6 @@
 // src/app/about-us/page.tsx
 import { Metadata } from 'next';
+import Link from 'next/link';
 import { GraduationCap, Target, Heart, Users, Award, Code, Zap, BookOpen } from 'lucide-react';
 
 export const metadata: Metadata = {
@@ -126,7 +127,7 @@ export default function AboutUsPage() {
               </p>
               <p>
                 Every feature, every line of code, and every piece of content has been crafted with students in mind. 
-                From interactive quizzes to comprehensive study materials, Phyziks.space continues to evolve based on 
+                From organized study materials to chapter-wise resources, Phyziks.space continues to evolve based on
                 student needs and feedback.
               </p>
             </div>
@@ -183,11 +184,12 @@ export default function AboutUsPage() {
               </li>
               <li className="flex items-start">
                 <span className="bg-blue-600 text-white rounded-full w-6 h-6 flex items-center justify-center mr-3 mt-0.5 flex-shrink-0">✓</span>
-                <span><strong>Interactive Quizzes:</strong> Test your knowledge with engaging quiz competitions</span>
-              </li>
-              <li className="flex items-start">
-                <span className="bg-blue-600 text-white rounded-full w-6 h-6 flex items-center justify-center mr-3 mt-0.5 flex-shrink-0">✓</span>
-                <span><strong>Advanced Analytics:</strong> Track your learning progress with comprehensive analytics</span>
+                <span>
+                  <strong>Study Analytics:</strong> Explore study-material views and content trends in the{' '}
+                  <Link href="/analytics" className="text-blue-700 underline hover:text-blue-900">
+                    analytics dashboard
+                  </Link>
+                </span>
               </li>
               <li className="flex items-start">
                 <span className="bg-blue-600 text-white rounded-full w-6 h-6 flex items-center justify-center mr-3 mt-0.5 flex-shrink-0">✓</span>

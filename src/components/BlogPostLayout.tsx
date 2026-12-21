@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
+import { getPostUrl } from '@/lib/utils';
 import { ChevronRight, BookOpen, Tag, Hash, Lightbulb, FileText, Clock, TrendingUp, ChevronDown } from 'lucide-react';
 import '../styles/blog-post.css';
 import type { TOCItem } from '@/lib/toc-utils';
@@ -282,7 +283,7 @@ export default function BlogPostLayout({
                       .map((item) => (
                       <Link 
                         key={item.id} 
-                        href={`/${item.category}/${item.slug}`}
+                        href={getPostUrl(item)}
                         className="group block p-3 rounded-lg border border-gray-100 hover:shadow-md transition-all duration-300 hover:border-red-200 bg-gradient-to-br from-gray-50 to-white related-item"
                       >
                         <h4 className="font-medium text-sm text-gray-900 mb-1 group-hover:text-red-600 transition-colors line-clamp-2">

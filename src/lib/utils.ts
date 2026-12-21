@@ -23,6 +23,12 @@ export function formatDate(date: string): string {
   });
 }
 
+export function getPostUrl(post: { id: string; slug: string; category: string }): string {
+  return post.category === 'syllabus'
+    ? `/syllabus/${post.id}`
+    : `/${post.category}/${post.slug}`;
+}
+
 export function getCategoryPosts(posts: Post[], category: PostCategory): Post[] {
   switch (category) {
     case 'last-year-paper':

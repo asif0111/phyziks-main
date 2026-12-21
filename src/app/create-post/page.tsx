@@ -10,7 +10,7 @@ import { Save, Eye, Plus, X } from 'lucide-react';
 //const [uploading, setUploading] = useState(false);// shifted to line 16
 
 interface Notification {
-  type: 'success' | 'error';
+  type: 'success' | 'warning' | 'error';
   message: string;
 }
 
@@ -130,12 +130,15 @@ export default function CreatePostPage() {
       const data = await response.json();
 
       if (response.ok) {
-        setNotification({ type: 'success', message: 'Post created successfully! Redirecting...' });
+        const syncedToGitHub = data.persistence?.syncedToGitHub === true;
+        setNotification({
+          type: syncedToGitHub ? 'success' : 'warning',
+          message: syncedToGitHub
+            ? 'Post created and synced to GitHub! Redirecting...'
+            : 'Post saved locally, but not synced to GitHub. Redirecting...',
+        });
         
-        // Redirect after 1.5 seconds
-        setTimeout(() => {
-          router.push('/admin');
-        }, 1500);
+        setTimeout(() => router.push('/admin'), syncedToGitHub ? 1500 : 3000);
       } else {
         setNotification({ type: 'error', message: data.error || 'Failed to create post' });
         setIsSubmitting(false);
@@ -219,11 +222,15 @@ const handleFileUpload = async (file: File, folder: 'pdfs' | 'word' | 'images') 
           <div className={`mb-6 p-4 rounded-lg ${
             notification.type === 'success' 
               ? 'bg-green-50 border border-green-200 text-green-800' 
-              : 'bg-red-50 border border-red-200 text-red-800'
+              : notification.type === 'warning'
+                ? 'bg-yellow-50 border border-yellow-200 text-yellow-800'
+                : 'bg-red-50 border border-red-200 text-red-800'
           }`}>
             <div className="flex items-center gap-2">
               {notification.type === 'success' ? (
                 <span className="text-2xl">✅</span>
+              ) : notification.type === 'warning' ? (
+                <span className="text-2xl">⚠️</span>
               ) : (
                 <span className="text-2xl">❌</span>
               )}

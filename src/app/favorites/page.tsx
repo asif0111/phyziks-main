@@ -39,8 +39,9 @@ export default function FavoritesPage() {
         const fixedData = data.map((item: any) => {
           let fixedUrl = item.url;
           
-          // If URL doesn't start with category, add it
-          if (fixedUrl.startsWith('/') && !fixedUrl.startsWith(`/${item.category}/`)) {
+          if (item.category === 'syllabus' && item.id) {
+            fixedUrl = `/syllabus/${item.id}`;
+          } else if (fixedUrl.startsWith('/') && !fixedUrl.startsWith(`/${item.category}/`)) {
             // Remove leading slash and add category prefix
             const slug = fixedUrl.replace(/^\//, '');
             fixedUrl = `/${item.category}/${slug}`;

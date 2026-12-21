@@ -1,17 +1,27 @@
 // src/lib/data.ts
 import { Post, Comment, SyllabusItem } from '@/types';
 import { unstable_cache } from 'next/cache';
-import { readPosts, writePosts, readComments, writeComments, generateId, POSTS_CACHE_TAG } from '@/lib/storage';
+import {
+  readPosts,
+  writePosts,
+  readComments,
+  writeComments,
+  generateId,
+  POSTS_CACHE_TAG,
+  type PostWriteStatus,
+} from '@/lib/storage';
 import { getAllPostsFromMDX, getPostBySlugFromMDX } from '@/lib/mdx-loader';
 
+async function loadPosts(): Promise<Post[]> {
+  const mdxPosts = getAllPostsFromMDX();
+  const jsonPosts = await readPosts();
+  return [...mdxPosts, ...jsonPosts].sort(
+    (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+  );
+}
+
 const getCachedPosts = unstable_cache(
-  async (): Promise<Post[]> => {
-    const mdxPosts = getAllPostsFromMDX();
-    const jsonPosts = await readPosts();
-    return [...mdxPosts, ...jsonPosts].sort(
-      (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
-    );
-  },
+  loadPosts,
   ['all-posts'],
   { revalidate: 86400, tags: [POSTS_CACHE_TAG] }
 );
@@ -24,7 +34,9 @@ const getCachedMdxPost = unstable_cache(
 
 export async function getAllPosts(): Promise<Post[]> {
   try {
-    return await getCachedPosts();
+    return process.env.NODE_ENV === 'development'
+      ? await loadPosts()
+      : await getCachedPosts();
   } catch (error) {
     console.error('Error fetching posts:', error);
     // Return only MDX posts if JSON fails
@@ -137,7 +149,9 @@ export async function searchPosts(query: string): Promise<Post[]> {
   }
 }
 
-export async function createPost(postData: Omit<Post, 'id' | 'createdAt' | 'updatedAt'>): Promise<Post> {
+export async function createPost(
+  postData: Omit<Post, 'id' | 'createdAt' | 'updatedAt'>
+): Promise<{ post: Post; persistence: PostWriteStatus }> {
   try {
     const posts = await readPosts();
     const newPost: Post = {
@@ -149,16 +163,19 @@ export async function createPost(postData: Omit<Post, 'id' | 'createdAt' | 'upda
     };
     
     posts.push(newPost);
-    await writePosts(posts);
+    const persistence = await writePosts(posts);
     
-    return newPost;
+    return { post: newPost, persistence };
   } catch (error) {
     console.error('Error creating post:', error);
     throw error;
   }
 }
 
-export async function updatePost(id: string, updates: Partial<Post>): Promise<Post | null> {
+export async function updatePost(
+  id: string,
+  updates: Partial<Post>
+): Promise<{ post: Post; persistence: PostWriteStatus } | null> {
   try {
     const posts = await readPosts();
     const postIndex = posts.findIndex(p => p.id === id);
@@ -173,27 +190,26 @@ export async function updatePost(id: string, updates: Partial<Post>): Promise<Po
       updatedAt: new Date().toISOString(),
     };
     
-    await writePosts(posts);
-    return posts[postIndex];
+    const persistence = await writePosts(posts);
+    return { post: posts[postIndex], persistence };
   } catch (error) {
     console.error('Error updating post:', error);
-    return null;
+    throw error;
   }
 }
 
-export async function deletePost(id: string): Promise<boolean> {
+export async function deletePost(id: string): Promise<PostWriteStatus | null> {
   try {
     const posts = await readPosts();
     const filteredPosts = posts.filter(p => p.id !== id);
     
     if (filteredPosts.length === posts.length) {
-      return false; // Post not found
+      return null;
     }
     
-    await writePosts(filteredPosts);
-    return true;
+    return await writePosts(filteredPosts);
   } catch (error) {
     console.error('Error deleting post:', error);
-    return false;
+    throw error;
   }
 }

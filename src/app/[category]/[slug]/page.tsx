@@ -5,7 +5,7 @@ import { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getPostBySlug, getPublicPosts } from '@/lib/data';
 import CommentSection from '@/components/CommentSection';
-import { formatDate, extractYouTubeId } from '@/lib/utils';
+import { formatDate, extractYouTubeId, getPostUrl } from '@/lib/utils';
 import { getRelatedContent, addIdsToContent } from '@/lib/post-utils';
 import { generateTOCFromHTMLServer } from '@/lib/toc-utils';
 import { Calendar, Eye, Tag, FileDown, Video } from 'lucide-react';
@@ -156,7 +156,7 @@ export default async function PostDetailPage({ params }: Props) {
               content={post.description || post.content?.substring(0, 200) || ''}
               category={post.category}
               subject={post.subject}
-              url={`/${post.category}/${post.slug}`}
+              url={getPostUrl(post)}
             />
           </div>
 
@@ -218,11 +218,6 @@ export default async function PostDetailPage({ params }: Props) {
         {/* Content */}
         <div className="bg-white/80 backdrop-blur-sm rounded-2xl shadow-lg border border-white/20 p-6 sm:p-8 mb-8 text-gray-900">
           <ServerContentRenderer content={contentWithIds} />
-        </div>
-
-        {/* AdSense Placeholder */}
-        <div className="bg-white/80 backdrop-blur-sm rounded-2xl p-8 mb-8 text-center text-gray-400 border-2 border-dashed border-gray-300">
-          <div className="text-sm">Advertisement</div>
         </div>
 
         {/* Comments */}

@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef } from 'react';
 import { Search, X, Heart } from 'lucide-react';
+import { getPostUrl } from '@/lib/utils';
 
 interface SearchSuggestion {
   id: string;
@@ -119,7 +120,7 @@ export default function FavoriteSearchBar({
           id: post.id,
           title: post.title,
           content: post.description || post.content?.substring(0, 200) || '',
-          url: `/${post.category}/${post.slug}`,
+          url: getPostUrl(post),
           category: post.category,
           subject: post.subject,
           timestamp: new Date().toISOString()

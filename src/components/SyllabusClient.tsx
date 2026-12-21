@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
+import { getPostUrl } from '@/lib/utils';
 import {
   ChevronRight,
   ChevronDown,
@@ -95,6 +96,14 @@ function collectExpandableIds(items: SyllabusItem[], out: Set<string>) {
   }
 }
 
+function getSyllabusItemUrl(item: SyllabusItem): string {
+  return getPostUrl({
+    id: item.postId ?? item.id,
+    slug: item.slug,
+    category: item.category ?? 'topic',
+  });
+}
+
 export default function SyllabusClient({ structure }: Props) {
   // Auto-expand the first subject on mount
   const [expanded, setExpanded] = useState<Set<string>>(
@@ -178,7 +187,7 @@ export default function SyllabusClient({ structure }: Props) {
           )}
           {item.postId && (
             <Link
-              href={`/${item.category ?? 'topic'}/${item.slug}`}
+              href={getSyllabusItemUrl(item)}
               className="text-pink-600 hover:text-pink-700 p-1 hover:bg-pink-50 rounded"
               onClick={(e) => e.stopPropagation()}
               title="View post"
@@ -308,7 +317,7 @@ export default function SyllabusClient({ structure }: Props) {
                       )}
                       {child.postId && (
                         <Link
-                          href={`/${child.category ?? 'topic'}/${child.slug}`}
+                          href={getSyllabusItemUrl(child)}
                           className="text-sm text-pink-600 hover:underline inline-block"
                           onClick={(e) => e.stopPropagation()}
                         >
@@ -326,7 +335,7 @@ export default function SyllabusClient({ structure }: Props) {
         {selectedItem.postId && (
           <div className="mt-6">
             <Link
-              href={`/${selectedItem.category ?? 'topic'}/${selectedItem.slug}`}
+              href={getSyllabusItemUrl(selectedItem)}
               className="inline-flex items-center gap-2 px-6 py-3 bg-pink-600 text-white rounded-lg hover:bg-pink-700 transition-colors"
             >
               <BookOpen className="w-5 h-5" />

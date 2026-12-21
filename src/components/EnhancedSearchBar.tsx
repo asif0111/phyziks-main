@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef } from 'react';
 import { Search, X, BookOpen, FileText, Tag, Lightbulb } from 'lucide-react';
+import { getPostUrl } from '@/lib/utils';
 
 interface SearchSuggestion {
   id: string;
@@ -73,7 +74,7 @@ export default function EnhancedSearchBar({
             category: post.category,
             subject: post.subject,
             type: 'post',
-            url: `/${post.slug}`
+            url: getPostUrl(post)
           });
           seen.add(key);
         }
