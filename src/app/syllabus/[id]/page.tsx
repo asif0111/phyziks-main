@@ -2,15 +2,24 @@
 import { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
-import { getPostBySlug, getAllPosts, incrementPostViews } from '@/lib/data';
+import { getAllPosts } from '@/lib/data';
 import CommentSection from '@/components/CommentSection';
 import { formatDate, extractYouTubeId } from '@/lib/utils';
 import { Calendar, Eye, Tag, FileDown, Video, BookOpen, ChevronRight } from 'lucide-react';
 import { serializeMDXServer } from '@/lib/mdx-server';
 import MathRenderer from '@/components/MathRenderer';
 
+export const revalidate = 86400;
+
 interface Props {
   params: Promise<{ id: string }>;
+}
+
+export async function generateStaticParams() {
+  const posts = await getAllPosts();
+  return posts
+    .filter((post) => post.isSyllabus)
+    .map((post) => ({ id: post.id }));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -48,9 +57,6 @@ export default async function SyllabusDetailPage({ params }: Props) {
   const currentIndex = syllabusPosts.findIndex(p => p.id === id);
   const previousPost = currentIndex > 0 ? syllabusPosts[currentIndex - 1] : null;
   const nextPost = currentIndex < syllabusPosts.length - 1 ? syllabusPosts[currentIndex + 1] : null;
-
-  // Increment views
-  await incrementPostViews(post.id);
 
   const youtubeId = post.youtubeUrl ? extractYouTubeId(post.youtubeUrl) : null;
 

@@ -1,19 +1,30 @@
 // src/lib/data.ts
 import { Post, Comment, SyllabusItem } from '@/types';
-import { readPosts, writePosts, readComments, writeComments, generateId } from '@/lib/storage';
+import { unstable_cache } from 'next/cache';
+import { readPosts, writePosts, readComments, writeComments, generateId, POSTS_CACHE_TAG } from '@/lib/storage';
 import { getAllPostsFromMDX, getPostBySlugFromMDX } from '@/lib/mdx-loader';
+
+const getCachedPosts = unstable_cache(
+  async (): Promise<Post[]> => {
+    const mdxPosts = getAllPostsFromMDX();
+    const jsonPosts = await readPosts();
+    return [...mdxPosts, ...jsonPosts].sort(
+      (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+    );
+  },
+  ['all-posts'],
+  { revalidate: 86400, tags: [POSTS_CACHE_TAG] }
+);
+
+const getCachedMdxPost = unstable_cache(
+  async (slug: string) => getPostBySlugFromMDX(slug),
+  ['mdx-post'],
+  { revalidate: 86400, tags: [POSTS_CACHE_TAG] }
+);
 
 export async function getAllPosts(): Promise<Post[]> {
   try {
-    // Get posts from MDX files
-    const mdxPosts = getAllPostsFromMDX();
-    
-    // Get posts from JSON storage
-    const jsonPosts = await readPosts();
-    
-    // Combine both sources, MDX first, then sort by creation date
-    const allPosts = [...mdxPosts, ...jsonPosts];
-    return allPosts.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+    return await getCachedPosts();
   } catch (error) {
     console.error('Error fetching posts:', error);
     // Return only MDX posts if JSON fails
@@ -34,7 +45,7 @@ export async function getPublicPosts(): Promise<Post[]> {
 export async function getPostBySlug(slug: string): Promise<Post | null> {
   try {
     // Try MDX first
-    const mdxPost = getPostBySlugFromMDX(slug);
+    const mdxPost = await getCachedMdxPost(slug);
     if (mdxPost && !mdxPost.isHidden) {
       return mdxPost;
     }
@@ -104,22 +115,6 @@ export async function createComment(comment: Omit<Comment, 'id' | 'createdAt' | 
   } catch (error) {
     console.error('Error creating comment:', error);
     throw error;
-  }
-}
-
-export async function incrementPostViews(postId: string): Promise<void> {
-  try {
-    const posts = await readPosts();
-    const postIndex = posts.findIndex(p => p.id === postId);
-    
-    if (postIndex !== -1) {
-      posts[postIndex].views = (posts[postIndex].views || 0) + 1;
-      await writePosts(posts).catch(error => {
-        console.warn('Failed to sync view count to GitHub - continuing:', error);
-      });
-    }
-  } catch (error) {
-    console.warn('Error incrementing views - continuing:', error);
   }
 }
 

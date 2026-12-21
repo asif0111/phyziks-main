@@ -1,8 +1,11 @@
 // src/lib/storage.ts
 import fs from 'fs';
 import path from 'path';
+import { revalidateTag } from 'next/cache';
 import { Post, Comment } from '@/types';
 import { readPostsFromGitHub, writePostsToGitHub } from './github-storage';
+
+export const POSTS_CACHE_TAG = 'posts';
 
 const DATA_DIR = path.join(process.cwd(), 'data');
 const POSTS_FILE = path.join(DATA_DIR, 'posts.json');
@@ -34,6 +37,7 @@ export async function writePosts(posts: Post[]): Promise<void> {
     const success = await writePostsToGitHub(posts);
     if (success) {
       console.log('Successfully synced posts to GitHub');
+      revalidateTag(POSTS_CACHE_TAG);
       return;
     }
     console.warn('GitHub write failed - falling back to local file');
@@ -42,6 +46,7 @@ export async function writePosts(posts: Post[]): Promise<void> {
   ensureDataDir();
   fs.writeFileSync(POSTS_FILE, JSON.stringify(posts, null, 2));
   console.log('Saved posts to local file');
+  revalidateTag(POSTS_CACHE_TAG);
 }
 
 // Read comments from file

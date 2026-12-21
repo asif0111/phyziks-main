@@ -2,14 +2,23 @@
 import { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
-import { getPostBySlug, incrementPostViews } from '@/lib/data';
+import { getPostBySlug, getPublicPosts } from '@/lib/data';
 import CommentSection from '@/components/CommentSection';
 import ServerContentRenderer from '@/components/ServerContentRenderer';
 import { formatDate, extractYouTubeId } from '@/lib/utils';
 import { Calendar, Eye, Tag, FileDown, Video, BookOpen, ChevronRight } from 'lucide-react';
 
+export const revalidate = 86400;
+
 interface Props {
   params: Promise<{ slug: string }>;
+}
+
+export async function generateStaticParams() {
+  const posts = await getPublicPosts();
+  return posts
+    .filter((post) => post.category === 'chapter')
+    .map((post) => ({ slug: post.slug }));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -40,7 +49,6 @@ export default async function ChapterWiseDetailPage({ params }: Props) {
     notFound();
   }
 
-  await incrementPostViews(post.id);
   const youtubeId = post.youtubeUrl ? extractYouTubeId(post.youtubeUrl) : null;
 
   return (

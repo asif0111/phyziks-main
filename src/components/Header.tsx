@@ -13,17 +13,12 @@ export default function Header() {
   const router = useRouter();
 
   const [studyDropdownOpen, setStudyDropdownOpen] = useState(false);
-  const [toolsDropdownOpen, setToolsDropdownOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
-  const toolsRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
       if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
         setStudyDropdownOpen(false);
-      }
-      if (toolsRef.current && !toolsRef.current.contains(e.target as Node)) {
-        setToolsDropdownOpen(false);
       }
     };
     document.addEventListener('mousedown', handleClickOutside);
@@ -34,10 +29,6 @@ export default function Header() {
     { label: 'Home', href: '/' },
     { label: 'Last Year Papers', href: '/last-year-papers' },
     { label: 'Syllabus', href: '/syllabus' },
-  ];
-
-  const toolsItems = [
-    { label: 'Quiz', href: '/quiz' },
   ];
 
   const studyItems = [
@@ -74,29 +65,6 @@ export default function Header() {
                 {item.label}
               </Link>
             ))}
-            {/* Tools Dropdown */}
-            <div className="relative" ref={toolsRef}>
-              <button
-                onClick={() => setToolsDropdownOpen(!toolsDropdownOpen)}
-                className="flex items-center gap-1 px-3 py-2 text-sm font-medium text-gray-700 hover:text-blue-600 hover:bg-blue-50 rounded-md transition-colors"
-              >
-                Tools <ChevronDown className="h-4 w-4" />
-              </button>
-              {toolsDropdownOpen && (
-                <div className="absolute top-full left-0 mt-1 w-44 bg-white border border-gray-200 rounded-lg shadow-lg z-50">
-                  {toolsItems.map((item) => (
-                    <Link
-                      key={item.href}
-                      href={item.href}
-                      onClick={() => setToolsDropdownOpen(false)}
-                      className="block px-4 py-2 text-sm text-gray-700 hover:text-blue-600 hover:bg-blue-50 first:rounded-t-lg last:rounded-b-lg"
-                    >
-                      {item.label}
-                    </Link>
-                  ))}
-                </div>
-              )}
-            </div>
             {/* Studio Button */}
             <a
               href="https://studio.phyziks.space/"
@@ -182,17 +150,6 @@ export default function Header() {
               </a>
               <div className="px-4 py-1 text-xs font-semibold text-gray-400 uppercase tracking-wider">Study</div>
               {studyItems.map((item) => (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  onClick={() => setIsMenuOpen(false)}
-                  className="px-6 py-2 text-sm font-medium text-gray-700 hover:text-blue-600 hover:bg-blue-50 rounded-md"
-                >
-                  {item.label}
-                </Link>
-              ))}
-              <div className="px-4 py-1 text-xs font-semibold text-gray-400 uppercase tracking-wider">Tools</div>
-              {toolsItems.map((item) => (
                 <Link
                   key={item.href}
                   href={item.href}

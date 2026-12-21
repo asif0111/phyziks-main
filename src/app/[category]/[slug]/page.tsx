@@ -3,7 +3,7 @@
 
 import { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { getPostBySlug, incrementPostViews, getPublicPosts } from '@/lib/data';
+import { getPostBySlug, getPublicPosts } from '@/lib/data';
 import CommentSection from '@/components/CommentSection';
 import { formatDate, extractYouTubeId } from '@/lib/utils';
 import { getRelatedContent, addIdsToContent } from '@/lib/post-utils';
@@ -14,11 +14,18 @@ import PdfDownloadButton from '@/components/PdfDownloadButton';
 import PinButton from '@/components/PinButton';
 import BlogPostLayout from '@/components/BlogPostLayout';
 import { estimateReadingTime } from '@/lib/math-processor';
-export const dynamic = 'force-dynamic';
-export const revalidate = 0;
+
+export const revalidate = 86400;
 
 interface Props {
   params: Promise<{ slug: string }>;
+}
+
+export async function generateStaticParams() {
+  const posts = await getPublicPosts();
+  return posts
+    .filter((post) => post.category !== 'blog' && post.category !== 'syllabus')
+    .map((post) => ({ category: post.category, slug: post.slug }));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -48,9 +55,6 @@ export default async function PostDetailPage({ params }: Props) {
   if (!post) {
     notFound();
   }
-
-  // Increment views (in production, do this client-side to avoid counting bots)
-  await incrementPostViews(post.id);
 
   const youtubeId = post.youtubeUrl ? extractYouTubeId(post.youtubeUrl) : null;
   const contentWithIds = addIdsToContent(post.content);

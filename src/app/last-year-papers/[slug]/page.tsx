@@ -3,14 +3,23 @@
 
 import { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { getPostBySlug, incrementPostViews } from '@/lib/data';
+import { getPostBySlug, getPublicPosts } from '@/lib/data';
 import CommentSection from '@/components/CommentSection';
 import { formatDate, extractYouTubeId } from '@/lib/utils';
 import { Calendar, Eye, Tag, FileDown, Video } from 'lucide-react';
 import ServerContentRenderer from '@/components/ServerContentRenderer';
 
+export const revalidate = 86400;
+
 interface Props {
   params: Promise<{ slug: string }>;
+}
+
+export async function generateStaticParams() {
+  const posts = await getPublicPosts();
+  return posts
+    .filter((post) => post.category === 'last-year-paper')
+    .map((post) => ({ slug: post.slug }));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -40,9 +49,6 @@ export default async function PostDetailPage({ params }: Props) {
   if (!post) {
     notFound();
   }
-
-  // Increment views (in production, do this client-side to avoid counting bots)
-  await incrementPostViews(post.id);
 
   const youtubeId = post.youtubeUrl ? extractYouTubeId(post.youtubeUrl) : null;
 

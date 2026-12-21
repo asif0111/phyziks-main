@@ -6,8 +6,7 @@ import { getCategoryPosts } from '@/lib/utils';
 import { Book, LayoutList } from 'lucide-react';
 import Breadcrumb from '@/components/Breadcrumb';
 
-export const dynamic = 'force-dynamic';
-export const revalidate = 0;
+export const revalidate = 86400;
 
 export const metadata: Metadata = {
   title: 'Chapter Wise Study Materials | Phyziks.space - Organized Learning by Chapters',

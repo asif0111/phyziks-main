@@ -3,9 +3,10 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { Trophy, Clock, X } from 'lucide-react';
+import type { Quiz } from '@/types';
 
 export default function QuizPopup() {
-  const [activeQuiz, setActiveQuiz] = useState<any>(null);
+  const [activeQuiz, setActiveQuiz] = useState<Quiz | null>(null);
   const [isVisible, setIsVisible] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
   const [position, setPosition] = useState({ x: 0, y: 0 });
@@ -16,20 +17,18 @@ export default function QuizPopup() {
   const [initialPosition, setInitialPosition] = useState({ x: 0, y: 0 });
 
   useEffect(() => {
+    let cancelled = false;
+
     const checkActiveQuiz = async () => {
       try {
         const response = await fetch('/api/quizzes');
         if (response.ok) {
-          const quizzes = await response.json();
-          const runningQuiz = quizzes.find((quiz: any) => quiz.isActive);
-          
-          if (runningQuiz && !activeQuiz) {
-            setActiveQuiz(runningQuiz);
-            setIsVisible(true);
-            setHasBeenClicked(false);
-          } else if (!runningQuiz && activeQuiz) {
-            setActiveQuiz(null);
-            setIsVisible(false);
+          const quizzes: Quiz[] = await response.json();
+          const runningQuiz = quizzes.find((quiz) => quiz.isActive);
+
+          if (!cancelled) {
+            setActiveQuiz(runningQuiz || null);
+            setIsVisible(Boolean(runningQuiz));
             setHasBeenClicked(false);
           }
         }
@@ -38,11 +37,12 @@ export default function QuizPopup() {
       }
     };
 
-    checkActiveQuiz();
-    const interval = setInterval(checkActiveQuiz, 10000);
+    void checkActiveQuiz();
 
-    return () => clearInterval(interval);
-  }, [activeQuiz]);
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const handleMouseDown = (e: React.MouseEvent) => {
     setHasBeenClicked(true);
@@ -73,7 +73,7 @@ export default function QuizPopup() {
     setDragDistance(0);
   };
 
-  const handleClick = (e: React.MouseEvent) => {
+  const handleClick = () => {
     if (dragDistance < 5) {
       setIsVisible(false);
     }

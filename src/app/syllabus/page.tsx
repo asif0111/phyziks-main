@@ -7,6 +7,8 @@ import { getPublicPosts } from '@/lib/data';
 import SyllabusClient, { type SyllabusItem } from '@/components/SyllabusClient';
 import { BookOpen } from 'lucide-react';
 
+export const revalidate = 86400;
+
 export const metadata: Metadata = {
   title: 'Syllabus Hierarchy | Phyziks.space',
   description:

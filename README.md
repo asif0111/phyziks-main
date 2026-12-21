@@ -20,6 +20,35 @@ You can start editing the page by modifying `app/page.tsx`. The page auto-update
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
+## Rendering and API routes
+
+This is a hybrid Next.js application, not a static-only export. The home page, study-material listings, syllabus listing, and known post-detail routes use Incremental Static Regeneration (ISR) with a 24-hour revalidation period. Post data is cached for up to 24 hours, and post changes made through the app invalidate that cache.
+
+The following route handlers run server-side when requested:
+
+| Endpoint | Methods | Purpose |
+| --- | --- | --- |
+| `/api/posts` | GET, POST | Read and create posts |
+| `/api/posts/[id]` | GET, PUT, DELETE | Read, update, and delete posts |
+| `/api/quizzes` | GET, POST | Read and create quizzes |
+| `/api/quizzes/[id]` | GET, PUT, DELETE | Read, update, and delete quizzes |
+| `/api/quiz-session` | POST | Start or stop a quiz |
+| `/api/iit-questions` | GET, POST, PUT, DELETE | Manage IIT questions |
+| `/api/comments` | GET, POST | Read and create comments |
+| `/api/upload` | POST | Upload files to R2 |
+| `/api/debug` | GET | Inspect GitHub storage configuration |
+| `/api/test-github` | GET | Test GitHub storage |
+
+These APIs are called by features such as the admin/editor screens, quiz pages, question tools, search, comments, and uploads; they are not all called on every page load. The global quiz popup checks for an active quiz once when it loads.
+
+### Data storage and hosting
+
+- Posts use the GitHub API when GitHub credentials are configured; local JSON files are the fallback.
+- Quiz, IIT-question, and comment data use JSON files on the server filesystem. Filesystem writes are not durable on serverless hosts, so use persistent storage before relying on those write APIs in production.
+- Uploads use an S3-compatible client configured for R2.
+- Middleware matches most page and API requests and adds robots headers.
+- Cloudflare Pages static export cannot directly provide the runtime API routes above. A full-stack Cloudflare deployment needs a Workers-compatible Next.js adapter and durable storage for mutable data.
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:
