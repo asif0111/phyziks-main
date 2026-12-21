@@ -1,0 +1,27 @@
+name: Revalidate posts cache
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - data/posts.json
+  workflow_dispatch:
+
+jobs:
+  revalidate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Revalidate production posts
+        env:
+          REVALIDATE_SECRET: ${{ secrets.REVALIDATE_SECRET }}
+        run: |
+          if [ -z "$REVALIDATE_SECRET" ]; then
+            echo "::error::Configure the REVALIDATE_SECRET repository secret."
+            exit 1
+          fi
+
+          curl --fail --silent --show-error \
+            --request POST \
+            --header "Authorization: Bearer ${REVALIDATE_SECRET}" \
+            https://www.phyziks.space/api/revalidate
