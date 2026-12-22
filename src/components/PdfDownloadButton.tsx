@@ -89,9 +89,10 @@ export default function PdfDownloadButton({ title }: PdfDownloadButtonProps) {
           }
           h1, h2, h3, h4, h5, h6 { 
             page-break-after: avoid; 
-            color: #000 !important;
             margin-top: 1em !important;
             margin-bottom: 0.5em !important;
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
           }
           
           /* Hide navigation and non-essential elements */
@@ -134,6 +135,43 @@ export default function PdfDownloadButton({ title }: PdfDownloadButtonProps) {
           /* Page breaks */
           .page-break { page-break-before: always; }
           .avoid-break { page-break-inside: avoid; }
+
+          /* Use the full printable page for post content, not the responsive sidebars. */
+          .blog-post-layout {
+            min-height: 0 !important;
+            background: #fff !important;
+            transform: none !important;
+          }
+          .blog-post-layout > .container {
+            width: 100% !important;
+            max-width: none !important;
+            margin: 0 !important;
+            padding: 0 !important;
+          }
+          .blog-post-layout > .container > .grid {
+            display: block !important;
+          }
+          .blog-post-layout > .container > .grid > aside,
+          .blog-post-layout > .container > [class~="lg:hidden"] {
+            display: none !important;
+          }
+          .blog-post-layout > .container > .grid > main,
+          .blog-post-layout article {
+            width: 100% !important;
+            max-width: none !important;
+            margin: 0 !important;
+          }
+          .blog-post-layout article > header,
+          .blog-post-layout article > div {
+            box-shadow: none !important;
+            backdrop-filter: none !important;
+          }
+          .blog-post-layout button,
+          .blog-post-layout [data-print-hide],
+          .blog-post-layout .fixed,
+          .blog-post-layout .sticky {
+            display: none !important;
+          }
         }
       `;
       document.head.appendChild(printStyles);

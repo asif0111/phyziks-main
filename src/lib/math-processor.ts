@@ -76,8 +76,8 @@ export function processMathInHTML(html: string): string {
     renderDisplay(latex),
   );
 
-  // \(...\)  inline  (non-greedy, no newlines to avoid false matches)
-  out = out.replace(/\\\(([^\n\r\\]{1,200}?)\\\)/g, (_, latex) =>
+  // \(...\) inline; allow backslashes inside LaTeX commands such as \frac.
+  out = out.replace(/\\\(([^\n\r]{1,200}?)\\\)/g, (_, latex) =>
     renderInline(latex),
   );
 

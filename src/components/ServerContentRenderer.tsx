@@ -16,12 +16,28 @@ export default function ServerContentRenderer({
   content,
   className = '',
 }: ServerContentRendererProps) {
-  const processedHTML = processMathInHTML(content);
+  const isFullHTMLDocument = /^\s*(?:<!doctype\s+html\b|<html(?:\s|>))/i.test(content);
+  const headHTML = isFullHTMLDocument
+    ? content.match(/<head\b[^>]*>([\s\S]*?)<\/head\s*>/i)?.[1] ?? ''
+    : '';
+  const bodyHTML = isFullHTMLDocument
+    ? content.match(/<body\b[^>]*>([\s\S]*?)<\/body\s*>/i)?.[1] ?? content
+    : content;
+  const headStyles = headHTML.match(/<style\b[^>]*>[\s\S]*?<\/style\s*>/gi)?.join('\n') ?? '';
+  const bodyWithoutScripts = isFullHTMLDocument
+    ? bodyHTML.replace(/<script\b[^>]*>[\s\S]*?<\/script\s*>/gi, '')
+    : bodyHTML;
+  const processedHTML = isFullHTMLDocument
+    ? `${headStyles}\n${processMathInHTML(bodyWithoutScripts)}`
+    : processMathInHTML(content);
+  const contentClasses = isFullHTMLDocument
+    ? `max-w-none overflow-x-auto ${className}`
+    : `prose prose-lg max-w-none text-gray-900 overflow-x-auto ${className}`;
 
   return (
     <>
       <div
-        className={`prose prose-lg max-w-none text-gray-900 overflow-x-auto ${className}`}
+        className={contentClasses.trim()}
         dangerouslySetInnerHTML={{ __html: processedHTML }}
       />
       {/* Scoped styles for KaTeX layout — identical to what MathRenderer used */}
