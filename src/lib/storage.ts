@@ -1,7 +1,7 @@
 // src/lib/storage.ts
 import fs from 'fs';
 import path from 'path';
-import { revalidateTag } from 'next/cache';
+import { revalidatePath, revalidateTag } from 'next/cache';
 import { Post, Comment } from '@/types';
 import { readPostsFromGitHub, writePostsToGitHub } from './github-storage';
 
@@ -23,6 +23,11 @@ function ensureDataDir() {
   }
 }
 
+function revalidatePosts() {
+  revalidateTag(POSTS_CACHE_TAG);
+  revalidatePath('/', 'layout');
+}
+
 // Development reads local data; deployed environments use GitHub when configured.
 export async function readPosts(): Promise<Post[]> {
   if (process.env.NODE_ENV !== 'development' && process.env.GITHUB_TOKEN) {
@@ -41,7 +46,7 @@ export async function writePosts(posts: Post[]): Promise<PostWriteStatus> {
   if (process.env.NODE_ENV === 'development') {
     ensureDataDir();
     fs.writeFileSync(POSTS_FILE, JSON.stringify(posts, null, 2));
-    revalidateTag(POSTS_CACHE_TAG);
+    revalidatePosts();
 
     if (!process.env.GITHUB_TOKEN) {
       console.log('Saved posts locally; GitHub sync is not configured');
@@ -55,7 +60,7 @@ export async function writePosts(posts: Post[]): Promise<PostWriteStatus> {
     }
 
     console.log('Successfully synced posts to GitHub');
-    revalidateTag(POSTS_CACHE_TAG);
+    revalidatePosts();
     return { savedLocally: true, syncedToGitHub: true };
   }
 
@@ -65,7 +70,7 @@ export async function writePosts(posts: Post[]): Promise<PostWriteStatus> {
       throw new Error('Could not save posts to GitHub. Check the server logs and token permissions.');
     }
 
-    revalidateTag(POSTS_CACHE_TAG);
+    revalidatePosts();
     return { savedLocally: false, syncedToGitHub: true };
   }
 
@@ -76,7 +81,7 @@ export async function writePosts(posts: Post[]): Promise<PostWriteStatus> {
   ensureDataDir();
   fs.writeFileSync(POSTS_FILE, JSON.stringify(posts, null, 2));
   console.log('Saved posts to local file');
-  revalidateTag(POSTS_CACHE_TAG);
+  revalidatePosts();
   return { savedLocally: true, syncedToGitHub: false };
 }
 

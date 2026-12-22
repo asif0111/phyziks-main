@@ -20,12 +20,6 @@ async function loadPosts(): Promise<Post[]> {
   );
 }
 
-const getCachedPosts = unstable_cache(
-  loadPosts,
-  ['all-posts'],
-  { revalidate: 86400, tags: [POSTS_CACHE_TAG] }
-);
-
 const getCachedMdxPost = unstable_cache(
   async (slug: string) => getPostBySlugFromMDX(slug),
   ['mdx-post'],
@@ -34,9 +28,7 @@ const getCachedMdxPost = unstable_cache(
 
 export async function getAllPosts(): Promise<Post[]> {
   try {
-    return process.env.NODE_ENV === 'development'
-      ? await loadPosts()
-      : await getCachedPosts();
+    return await loadPosts();
   } catch (error) {
     console.error('Error fetching posts:', error);
     // Return only MDX posts if JSON fails

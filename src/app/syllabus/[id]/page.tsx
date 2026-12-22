@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { getAllPosts } from '@/lib/data';
 import CommentSection from '@/components/CommentSection';
 import { formatDate, extractYouTubeId } from '@/lib/utils';
-import { Calendar, Eye, Tag, FileDown, Video, BookOpen, ChevronRight } from 'lucide-react';
+import { Calendar, Tag, FileDown, Video, BookOpen, ChevronRight } from 'lucide-react';
 import { serializeMDXServer } from '@/lib/mdx-server';
 import MathRenderer from '@/components/MathRenderer';
 
@@ -158,10 +158,6 @@ export default async function SyllabusDetailPage({ params }: Props) {
                       {syllabusPost.subject && (
                         <div className="text-xs text-gray-500 mt-1">{syllabusPost.subject}</div>
                       )}
-                      <div className="flex items-center gap-2 mt-1 lg:mt-2 text-xs text-gray-400">
-                        <Eye className="w-3 h-3" />
-                        {syllabusPost.views}
-                      </div>
                     </div>
                     <div className="text-xs text-gray-400 ml-2">
                       {index + 1}
@@ -222,10 +218,6 @@ export default async function SyllabusDetailPage({ params }: Props) {
             <span className="flex items-center gap-1">
               <Calendar className="w-3 h-3 lg:w-4 lg:h-4" />
               {formatDate(post.createdAt)}
-            </span>
-            <span className="flex items-center gap-1">
-              <Eye className="w-3 h-3 lg:w-4 lg:h-4" />
-              {post.views} views
             </span>
           </div>
 

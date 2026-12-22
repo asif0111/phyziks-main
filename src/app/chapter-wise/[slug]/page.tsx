@@ -6,7 +6,7 @@ import { getPostBySlug, getPublicPosts } from '@/lib/data';
 import CommentSection from '@/components/CommentSection';
 import ServerContentRenderer from '@/components/ServerContentRenderer';
 import { formatDate, extractYouTubeId } from '@/lib/utils';
-import { Calendar, Eye, Tag, FileDown, Video, BookOpen, ChevronRight } from 'lucide-react';
+import { Calendar, Tag, FileDown, Video, BookOpen, ChevronRight } from 'lucide-react';
 
 export const revalidate = 86400;
 
@@ -88,10 +88,6 @@ export default async function ChapterWiseDetailPage({ params }: Props) {
             <span className="flex items-center gap-1">
               <Calendar className="w-4 h-4" />
               {formatDate(post.createdAt)}
-            </span>
-            <span className="flex items-center gap-1">
-              <Eye className="w-4 h-4" />
-              {post.views} views
             </span>
           </div>
 

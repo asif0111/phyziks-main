@@ -1,5 +1,5 @@
 import { timingSafeEqual } from 'node:crypto';
-import { revalidateTag } from 'next/cache';
+import { revalidatePath, revalidateTag } from 'next/cache';
 import { NextResponse } from 'next/server';
 import { POSTS_CACHE_TAG } from '@/lib/storage';
 
@@ -27,5 +27,6 @@ export async function POST(request: Request) {
   }
 
   revalidateTag(POSTS_CACHE_TAG);
+  revalidatePath('/', 'layout');
   return NextResponse.json({ revalidated: true });
 }

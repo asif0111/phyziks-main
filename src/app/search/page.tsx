@@ -65,9 +65,6 @@ function SearchPageContent() {
         case 'date':
           comparison = new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime();
           break;
-        case 'views':
-          comparison = (a.views || 0) - (b.views || 0);
-          break;
         case 'relevance':
         default:
           const aScore = calculateRelevance(a, searchQuery);
@@ -149,7 +146,6 @@ function SearchPageContent() {
                 <option value="relevance">Relevance</option>
                 <option value="date">Date</option>
                 <option value="title">Title</option>
-                <option value="views">Views</option>
               </select>
             </div>
 

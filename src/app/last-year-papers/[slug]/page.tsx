@@ -6,7 +6,7 @@ import { notFound } from 'next/navigation';
 import { getPostBySlug, getPublicPosts } from '@/lib/data';
 import CommentSection from '@/components/CommentSection';
 import { formatDate, extractYouTubeId } from '@/lib/utils';
-import { Calendar, Eye, Tag, FileDown, Video } from 'lucide-react';
+import { Calendar, Tag, FileDown, Video } from 'lucide-react';
 import ServerContentRenderer from '@/components/ServerContentRenderer';
 
 export const revalidate = 86400;
@@ -84,10 +84,6 @@ export default async function PostDetailPage({ params }: Props) {
             <span className="flex items-center gap-1">
               <Calendar className="w-4 h-4" />
               {formatDate(post.createdAt)}
-            </span>
-            <span className="flex items-center gap-1">
-              <Eye className="w-4 h-4" />
-              {post.views} views
             </span>
             {post.subject && (
               <span className="px-3 py-1 bg-gray-100 rounded-full">

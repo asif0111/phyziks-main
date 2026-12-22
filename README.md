@@ -22,7 +22,7 @@ This project uses [`next/font`](https://nextjs.org/docs/app/building-your-applic
 
 ## Rendering and API routes
 
-This is a hybrid Next.js application, not a static-only export. The home page, study-material listings, syllabus listing, and known post-detail routes use Incremental Static Regeneration (ISR) with a 24-hour revalidation period. Post data is cached for up to 24 hours, and post changes made through the app invalidate that cache.
+This is a hybrid Next.js application, not a static-only export. The home page, study-material listings, syllabus listing, and known post-detail routes use Incremental Static Regeneration (ISR) with a 24-hour revalidation period. Post data is read from its configured source without a separate 24-hour data cache, and post writes invalidate the post tag and application routes so cached pages refresh on their next request.
 
 The following route handlers run server-side when requested:
 
@@ -43,7 +43,7 @@ These APIs are called by features such as the admin/editor screens, quiz pages, 
 
 ### Data storage and hosting
 
-- Posts use the GitHub API when GitHub credentials are configured; local JSON files are the fallback.
+- Development reads and writes posts in `data/posts.json`. Production uses the GitHub API when GitHub credentials are configured; otherwise it reads the local JSON file. To publish locally created or edited posts through a code deployment, include the updated `data/posts.json` in the push.
 - Quiz, IIT-question, and comment data use JSON files on the server filesystem. Filesystem writes are not durable on serverless hosts, so use persistent storage before relying on those write APIs in production.
 - Uploads use an S3-compatible client configured for R2.
 - Middleware matches most page and API requests and adds robots headers.

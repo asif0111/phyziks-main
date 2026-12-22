@@ -88,7 +88,7 @@ export default async function ConceptWisePage() {
       {/* Stats Section */}
       <section className="bg-white border-b py-8">
         <div className="container mx-auto px-4">
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-6 text-center">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 text-center">
             <div className="p-4">
               <div className="text-3xl font-bold text-orange-600">{concepts.length}</div>
               <div className="text-gray-600 mt-1">Concepts</div>
@@ -102,12 +102,6 @@ export default async function ConceptWisePage() {
                 {conceptsBySubject.size}
               </div>
               <div className="text-gray-600 mt-1">Subjects</div>
-            </div>
-            <div className="p-4">
-              <div className="text-3xl font-bold text-orange-600">
-                {posts.reduce((acc, post) => acc + post.views, 0)}
-              </div>
-              <div className="text-gray-600 mt-1">Total Views</div>
             </div>
           </div>
         </div>

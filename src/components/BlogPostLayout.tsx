@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { getPostUrl } from '@/lib/utils';
-import { ChevronRight, BookOpen, Tag, Hash, Lightbulb, FileText, Clock, TrendingUp, ChevronDown } from 'lucide-react';
+import { ChevronRight, BookOpen, Tag, Hash, Lightbulb, FileText, Clock, ChevronDown } from 'lucide-react';
 import '../styles/blog-post.css';
 import type { TOCItem } from '@/lib/toc-utils';
 
@@ -12,7 +12,6 @@ interface RelatedItem {
   title: string;
   slug: string;
   category: string;
-  views?: number;
 }
 
 interface BlogPostLayoutProps {
@@ -269,16 +268,15 @@ export default function BlogPostLayout({
                 />
               )}
 
-              {/* Most Popular */}
+              {/* More to Explore */}
               {relatedPosts.length > 0 && (
                 <div className="bg-white/80 backdrop-blur-sm rounded-xl p-6 shadow-lg border border-white/20">
                   <h3 className="font-bold text-lg mb-4 text-gray-900 flex items-center gap-2">
-                    <TrendingUp className="w-5 h-5 text-red-600" />
-                    Popular Posts
+                    <BookOpen className="w-5 h-5 text-red-600" />
+                    More to Explore
                   </h3>
                   <div className="space-y-3">
                     {relatedPosts
-                      .sort((a, b) => (b.views || 0) - (a.views || 0))
                       .slice(0, 3)
                       .map((item) => (
                       <Link 
@@ -291,12 +289,6 @@ export default function BlogPostLayout({
                         </h4>
                         <div className="flex items-center justify-between text-xs text-gray-500">
                           <span className="capitalize">{item.category.replace('-', ' ')}</span>
-                          {item.views && (
-                            <span className="flex items-center gap-1 text-red-600 font-medium">
-                              <TrendingUp className="w-3 h-3" />
-                              {item.views}
-                            </span>
-                          )}
                         </div>
                       </Link>
                     ))}
@@ -437,11 +429,6 @@ function RelatedSection({
             </h4>
             <div className="flex items-center justify-between text-xs text-gray-500">
               <span className="capitalize">{item.category.replace('-', ' ')}</span>
-              {item.views && (
-                <span className="flex items-center gap-1">
-                  <span>{item.views} views</span>
-                </span>
-              )}
               <ChevronRight className="w-3 h-3 group-hover:translate-x-1 transition-transform" />
             </div>
           </Link>

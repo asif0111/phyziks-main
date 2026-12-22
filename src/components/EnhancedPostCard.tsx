@@ -10,7 +10,6 @@ interface EnhancedPostCardProps {
     description: string;
     category: string;
     slug: string;
-    views: number;
   };
   priority?: boolean;
 }
@@ -32,9 +31,6 @@ export function EnhancedPostCard({ post, priority = false }: EnhancedPostCardPro
                 .map(word => word.charAt(0).toUpperCase() + word.slice(1))
                 .join(' ')}
             </Link>
-          </div>
-          <div className="flex flex-wrap items-center gap-1 text-sm text-gray-500 font-mono">
-            <span>{post.views} views</span>
           </div>
         </div>
 

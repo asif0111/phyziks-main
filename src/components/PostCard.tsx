@@ -2,7 +2,7 @@
 // src/components/PostCard.tsx
 import Link from 'next/link';
 import { Post } from '@/types';
-import { Calendar, Eye, Tag, Clock, BookOpen, Star, Bookmark, TrendingUp } from 'lucide-react';
+import { Calendar, Tag, Clock, BookOpen, Star, Bookmark } from 'lucide-react';
 import { formatDate, getPostUrl } from '@/lib/utils';
 import { useState, useEffect } from 'react';
 
@@ -29,7 +29,6 @@ export default function PostCard({ post }: PostCardProps) {
   const [isBookmarked, setIsBookmarked] = useState(false);
   const readingTime = getReadingTime(post.content || '');
   const postUrl = getPostUrl(post);
-  const isPopular = post.views > 100;
   const isRecent = new Date(post.createdAt) > new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
 
   useEffect(() => {
@@ -64,12 +63,6 @@ export default function PostCard({ post }: PostCardProps) {
     <article className="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-xl transition-all duration-300 hover:-translate-y-1 relative group">
       {/* Status Badges */}
       <div className="absolute top-3 right-3 flex gap-1 z-10">
-        {isPopular && (
-          <div className="bg-orange-500 text-white px-2 py-1 rounded-full text-xs flex items-center gap-1">
-            <TrendingUp className="w-3 h-3" />
-            Popular
-          </div>
-        )}
         {isRecent && (
           <div className="bg-green-500 text-white px-2 py-1 rounded-full text-xs">
             New
@@ -160,10 +153,6 @@ export default function PostCard({ post }: PostCardProps) {
 
         <div className="flex items-center justify-between text-sm text-gray-500 pt-4 border-t">
           <div className="flex items-center gap-4">
-            <span className="flex items-center gap-1">
-              <Eye className="w-4 h-4" />
-              {post.views.toLocaleString()}
-            </span>
             <span className="flex items-center gap-1">
               <Calendar className="w-4 h-4" />
               {formatDate(post.createdAt)}

@@ -8,7 +8,7 @@ import CommentSection from '@/components/CommentSection';
 import { formatDate, extractYouTubeId, getPostUrl } from '@/lib/utils';
 import { getRelatedContent, addIdsToContent } from '@/lib/post-utils';
 import { generateTOCFromHTMLServer } from '@/lib/toc-utils';
-import { Calendar, Eye, Tag, FileDown, Video } from 'lucide-react';
+import { Calendar, Tag, FileDown, Video } from 'lucide-react';
 import ServerContentRenderer from '@/components/ServerContentRenderer';
 import PdfDownloadButton from '@/components/PdfDownloadButton';
 import PinButton from '@/components/PinButton';
@@ -86,29 +86,25 @@ export default async function PostDetailPage({ params }: Props) {
         id: p.id,
         title: p.title,
         slug: p.slug,
-        category: p.category,
-        views: p.views
+        category: p.category
       }))}
       relatedChapters={relatedChapters.map(p => ({
         id: p.id,
         title: p.title,
         slug: p.slug,
-        category: p.category,
-        views: p.views
+        category: p.category
       }))}
       relatedTopics={relatedTopics.map(p => ({
         id: p.id,
         title: p.title,
         slug: p.slug,
-        category: p.category,
-        views: p.views
+        category: p.category
       }))}
       relatedConcepts={relatedConcepts.map(p => ({
         id: p.id,
         title: p.title,
         slug: p.slug,
-        category: p.category,
-        views: p.views
+        category: p.category
       }))}
     >
       <article>
@@ -139,10 +135,6 @@ export default async function PostDetailPage({ params }: Props) {
             <span className="flex items-center gap-1">
               <Calendar className="w-4 h-4" />
               {formatDate(post.createdAt)}
-            </span>
-            <span className="flex items-center gap-1">
-              <Eye className="w-4 h-4" />
-              {post.views} views
             </span>
             {post.subject && (
               <span className="px-3 py-1 bg-gray-100 rounded-full">
