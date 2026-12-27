@@ -60,11 +60,11 @@ export default function RootLayout({
             `,
           }}
         />
-        <meta name="google-adsense-account" content="ca-pub-3152475218574521" />
+        <meta name="google-adsense-account" content="ca-pub-4220519415055409" />
         {/* Google AdSense */}
         <script
           async
-          src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3152475218574521"
+          src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4220519415055409"
           crossOrigin="anonymous"
         />
       </head>
